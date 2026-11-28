@@ -1,0 +1,8 @@
+{
+  "name": "raylib",
+  "version": "@PROJECT_VERSION@",
+  "description": "raylib 6.2 for AngelScript scripts run by angelscript-cli: windows, 2D drawing, text and input.",
+  "license": "MIT",
+  "abi": 1,
+  "angelscript": "@ASC_ANGELSCRIPT_VERSION@"
+}

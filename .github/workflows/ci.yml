@@ -1,0 +1,76 @@
+name: CI
+
+# Builds the addon with the angelscript-cli that the submodule pins, then checks the examples compile with it and that
+# raylib.as.predefined is what the CLI prints for the built addon. A change that only touches documentation builds
+# nothing, and a newer run of the same branch cancels the older one.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  submodule-pins:
+    name: Submodules are pinned to stable releases
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/check-submodule-pins.py --report
+
+  build:
+    name: Build (${{ matrix.os }} ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, os: windows, arch: x64, preset: windows-x64}
+          - {runner: ubuntu-24.04, os: linux, arch: x64, preset: linux-x64}
+          - {runner: macos-15, os: macos, arch: arm64, preset: macos}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: matrix.os == 'windows'
+      - name: Install Ninja
+        shell: bash
+        run: python -m pip install ninja
+      - name: Install the X11 and OpenGL headers raylib needs
+        if: matrix.os == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+      - name: Build angelscript-cli
+        shell: bash
+        working-directory: external/angelscript-cli
+        run: |
+          cmake --preset ${{ matrix.preset }}
+          cmake --build --preset ${{ matrix.preset }} --config Release
+      - name: Build the addon
+        shell: bash
+        run: |
+          exe=external/angelscript-cli/build/${{ matrix.preset }}/bin/angelscript
+          if [ "${{ matrix.os }}" = windows ]; then exe="$exe.exe"; fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DASC_CLI=$PWD/$exe"
+          cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure

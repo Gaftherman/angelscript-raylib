@@ -1,0 +1,6 @@
+[submodule "external/raylib"]
+	path = external/raylib
+	url = https://github.com/raysan5/raylib
+[submodule "external/angelscript-cli"]
+	path = external/angelscript-cli
+	url = https://github.com/angelscript-tools/angelscript-cli
