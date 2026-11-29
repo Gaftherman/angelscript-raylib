@@ -1,10 +1,9 @@
 #include "registrar.h"
 
-#include <raylib.h>
-#include <rlgl.h>
-
 #include <cmath>
 #include <new>
+#include <raylib.h>
+#include <rlgl.h>
 
 namespace asc_raylib
 {
@@ -192,8 +191,8 @@ static void ConstructCamera(asIScriptGeneric* generic)
 
 static void ConstructPerspectiveCamera(asIScriptGeneric* generic)
 {
-    new (generic->GetObject()) Camera3D{VectorArg(generic, 0), VectorArg(generic, 1), {0.0f, 1.0f, 0.0f},
-                                       generic->GetArgFloat(2), CAMERA_PERSPECTIVE};
+    new (generic->GetObject()) Camera3D{
+        VectorArg(generic, 0), VectorArg(generic, 1), {0.0f, 1.0f, 0.0f}, generic->GetArgFloat(2), CAMERA_PERSPECTIVE};
 }
 
 static void BeginMode3DGeneric(asIScriptGeneric* generic)
@@ -289,7 +288,8 @@ static void ScaleGeneric(asIScriptGeneric* generic)
 
 void Register3D(Registrar& registrar)
 {
-    registrar.ObjectType("Vector3", sizeof(Vector3), asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS | asOBJ_APP_CLASS_ALLFLOATS);
+    registrar.ObjectType("Vector3", sizeof(Vector3),
+                         asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS | asOBJ_APP_CLASS_ALLFLOATS);
     registrar.ObjectProperty("Vector3", "float x", asOFFSET(Vector3, x));
     registrar.ObjectProperty("Vector3", "float y", asOFFSET(Vector3, y));
     registrar.ObjectProperty("Vector3", "float z", asOFFSET(Vector3, z));
@@ -323,28 +323,37 @@ void Register3D(Registrar& registrar)
     registrar.ObjectProperty("Camera3D", "float fovy", asOFFSET(Camera3D, fovy));
     registrar.ObjectProperty("Camera3D", "int projection", asOFFSET(Camera3D, projection));
     registrar.Behaviour("Camera3D", asBEHAVE_CONSTRUCT, "void f()", ConstructCamera);
-    registrar.Behaviour("Camera3D", asBEHAVE_CONSTRUCT, "void f(const Vector3 &in position, const Vector3 &in target, "
-                        "float fovy)", ConstructPerspectiveCamera);
+    registrar.Behaviour("Camera3D", asBEHAVE_CONSTRUCT,
+                        "void f(const Vector3 &in position, const Vector3 &in target, "
+                        "float fovy)",
+                        ConstructPerspectiveCamera);
 
     registrar.Function("void BeginMode3D(const Camera3D &in camera)", BeginMode3DGeneric);
     registrar.Function("void EndMode3D()", EndMode3DGeneric);
     registrar.Function("void DrawCube(const Vector3 &in position, float width, float height, float length, "
-                       "const Color &in color)", DrawCubeGeneric);
+                       "const Color &in color)",
+                       DrawCubeGeneric);
     registrar.Function("void DrawCubeWires(const Vector3 &in position, float width, float height, float length, "
-                       "const Color &in color)", DrawCubeWiresGeneric);
+                       "const Color &in color)",
+                       DrawCubeWiresGeneric);
     registrar.Function("void DrawSphere(const Vector3 &in position, float radius, const Color &in color)",
                        DrawSphereGeneric);
     registrar.Function("void DrawSphereWires(const Vector3 &in position, float radius, int rings, int slices, "
-                       "const Color &in color)", DrawSphereWiresGeneric);
-    registrar.Function("void DrawCylinder(const Vector3 &in position, float radiusTop, float radiusBottom, float height, "
-                       "int slices, const Color &in color)", DrawCylinderGeneric);
+                       "const Color &in color)",
+                       DrawSphereWiresGeneric);
+    registrar.Function(
+        "void DrawCylinder(const Vector3 &in position, float radiusTop, float radiusBottom, float height, "
+        "int slices, const Color &in color)",
+        DrawCylinderGeneric);
     registrar.Function("void DrawCylinderWires(const Vector3 &in position, float radiusTop, float radiusBottom, "
-                       "float height, int slices, const Color &in color)", DrawCylinderWiresGeneric);
+                       "float height, int slices, const Color &in color)",
+                       DrawCylinderWiresGeneric);
     registrar.Function("void DrawLine3D(const Vector3 &in start, const Vector3 &in end, const Color &in color)",
                        DrawLine3DGeneric);
     registrar.Function("void DrawGrid(int slices, float spacing)", DrawGridGeneric);
     registrar.Function("void DrawTriangle3D(const Vector3 &in v1, const Vector3 &in v2, const Vector3 &in v3, "
-                       "const Color &in color)", DrawTriangle3DGeneric);
+                       "const Color &in color)",
+                       DrawTriangle3DGeneric);
     registrar.Function("void DrawPlane(const Vector3 &in center, const Vector2 &in size, const Color &in color)",
                        DrawPlaneGeneric);
     registrar.Function("void PushMatrix()", PushMatrixGeneric);
@@ -353,4 +362,4 @@ void Register3D(Registrar& registrar)
     registrar.Function("void Translate(float x, float y, float z)", TranslateGeneric);
     registrar.Function("void Scale(float x, float y, float z)", ScaleGeneric);
 }
-}
+} // namespace asc_raylib

@@ -15,7 +15,7 @@ static struct WindowGuard
             CloseWindow();
     }
 } windowGuard;
-}
+} // namespace asc_raylib
 
 ASC_ADDON_EXPORT int asc_addon_register(asIScriptEngine* engine, const asc_host_api* host)
 {

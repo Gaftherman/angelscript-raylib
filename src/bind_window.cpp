@@ -1,7 +1,6 @@
 #include "registrar.h"
 
 #include <raylib.h>
-
 #include <string>
 
 namespace asc_raylib
@@ -13,7 +12,8 @@ static const char* TextArg(asIScriptGeneric* generic, asUINT index)
 
 static void InitWindowGeneric(asIScriptGeneric* generic)
 {
-    InitWindow(static_cast<int>(generic->GetArgDWord(0)), static_cast<int>(generic->GetArgDWord(1)), TextArg(generic, 2));
+    InitWindow(static_cast<int>(generic->GetArgDWord(0)), static_cast<int>(generic->GetArgDWord(1)),
+               TextArg(generic, 2));
 }
 
 static void TakeScreenshotGeneric(asIScriptGeneric* generic)
@@ -110,4 +110,4 @@ void RegisterWindow(Registrar& registrar)
     registrar.Function("int GetRandomValue(int min, int max)", GetRandomValueGeneric);
     registrar.Function("void SetRandomSeed(uint seed)", SetRandomSeedGeneric);
 }
-}
+} // namespace asc_raylib

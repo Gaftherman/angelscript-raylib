@@ -1,9 +1,8 @@
 #include "registrar.h"
 
-#include <raylib.h>
-
 #include <cmath>
 #include <new>
+#include <raylib.h>
 
 namespace asc_raylib
 {
@@ -165,7 +164,8 @@ static void LerpValue(asIScriptGeneric* generic)
 
 void RegisterMath(Registrar& registrar)
 {
-    registrar.ObjectType("Vector2", sizeof(Vector2), asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS | asOBJ_APP_CLASS_ALLFLOATS);
+    registrar.ObjectType("Vector2", sizeof(Vector2),
+                         asOBJ_VALUE | asOBJ_POD | asOBJ_APP_CLASS | asOBJ_APP_CLASS_ALLFLOATS);
     registrar.ObjectProperty("Vector2", "float x", asOFFSET(Vector2, x));
     registrar.ObjectProperty("Vector2", "float y", asOFFSET(Vector2, y));
     registrar.Behaviour("Vector2", asBEHAVE_CONSTRUCT, "void f()", Construct);
@@ -199,4 +199,4 @@ void RegisterMath(Registrar& registrar)
     registrar.Property("const float DEG2RAD", &degreesToRadians);
     registrar.Property("const float RAD2DEG", &radiansToDegrees);
 }
-}
+} // namespace asc_raylib

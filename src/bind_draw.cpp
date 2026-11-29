@@ -1,9 +1,8 @@
 #include "registrar.h"
 
-#include <raylib.h>
-
 #include <array>
 #include <new>
+#include <raylib.h>
 #include <string>
 
 namespace asc_raylib
@@ -25,10 +24,9 @@ static void ConstructColor(asIScriptGeneric* generic)
 
 static void ConstructRgba(asIScriptGeneric* generic)
 {
-    new (generic->GetObject()) Color{static_cast<unsigned char>(generic->GetArgByte(0)),
-                                     static_cast<unsigned char>(generic->GetArgByte(1)),
-                                     static_cast<unsigned char>(generic->GetArgByte(2)),
-                                     static_cast<unsigned char>(generic->GetArgByte(3))};
+    new (generic->GetObject())
+        Color{static_cast<unsigned char>(generic->GetArgByte(0)), static_cast<unsigned char>(generic->GetArgByte(1)),
+              static_cast<unsigned char>(generic->GetArgByte(2)), static_cast<unsigned char>(generic->GetArgByte(3))};
 }
 
 static void FadeGeneric(asIScriptGeneric* generic)
@@ -148,7 +146,8 @@ static void DrawTextGeneric(asIScriptGeneric* generic)
 static void MeasureTextGeneric(asIScriptGeneric* generic)
 {
     const auto* text = static_cast<const std::string*>(generic->GetArgObject(0));
-    generic->SetReturnDWord(static_cast<asDWORD>(MeasureText(text->c_str(), static_cast<int>(generic->GetArgDWord(1)))));
+    generic->SetReturnDWord(
+        static_cast<asDWORD>(MeasureText(text->c_str(), static_cast<int>(generic->GetArgDWord(1)))));
 }
 
 static void DrawFPSGeneric(asIScriptGeneric* generic)
@@ -164,12 +163,14 @@ struct NamedColor
 };
 
 static std::array<NamedColor, 26> colors = {{
-    {"LIGHTGRAY", LIGHTGRAY}, {"GRAY", GRAY},       {"DARKGRAY", DARKGRAY},     {"YELLOW", YELLOW},
-    {"GOLD", GOLD},           {"ORANGE", ORANGE},   {"PINK", PINK},             {"RED", RED},
-    {"MAROON", MAROON},       {"GREEN", GREEN},     {"LIME", LIME},             {"DARKGREEN", DARKGREEN},
-    {"SKYBLUE", SKYBLUE},     {"BLUE", BLUE},       {"DARKBLUE", DARKBLUE},     {"PURPLE", PURPLE},
-    {"VIOLET", VIOLET},       {"DARKPURPLE", DARKPURPLE}, {"BEIGE", BEIGE},     {"BROWN", BROWN},
-    {"DARKBROWN", DARKBROWN}, {"WHITE", WHITE},     {"BLACK", BLACK},           {"BLANK", BLANK},
+    {"LIGHTGRAY", LIGHTGRAY}, {"GRAY", GRAY},         {"DARKGRAY", DARKGRAY},
+    {"YELLOW", YELLOW},       {"GOLD", GOLD},         {"ORANGE", ORANGE},
+    {"PINK", PINK},           {"RED", RED},           {"MAROON", MAROON},
+    {"GREEN", GREEN},         {"LIME", LIME},         {"DARKGREEN", DARKGREEN},
+    {"SKYBLUE", SKYBLUE},     {"BLUE", BLUE},         {"DARKBLUE", DARKBLUE},
+    {"PURPLE", PURPLE},       {"VIOLET", VIOLET},     {"DARKPURPLE", DARKPURPLE},
+    {"BEIGE", BEIGE},         {"BROWN", BROWN},       {"DARKBROWN", DARKBROWN},
+    {"WHITE", WHITE},         {"BLACK", BLACK},       {"BLANK", BLANK},
     {"MAGENTA", MAGENTA},     {"RAYWHITE", RAYWHITE},
 }};
 
@@ -188,7 +189,8 @@ void RegisterDraw(Registrar& registrar)
     registrar.Function("Color Fade(const Color &in color, float alpha)", FadeGeneric);
     registrar.Function("Color ColorAlpha(const Color &in color, float alpha)", FadeGeneric);
     registrar.Function("void DrawCircle(int x, int y, float radius, const Color &in color)", DrawCircleGeneric);
-    registrar.Function("void DrawCircleLines(int x, int y, float radius, const Color &in color)", DrawCircleLinesGeneric);
+    registrar.Function("void DrawCircleLines(int x, int y, float radius, const Color &in color)",
+                       DrawCircleLinesGeneric);
     registrar.Function("void DrawLine(int x1, int y1, int x2, int y2, const Color &in color)", DrawLineGeneric);
     registrar.Function("void DrawRectangle(int x, int y, int width, int height, const Color &in color)",
                        DrawRectangleGeneric);
@@ -228,4 +230,4 @@ void RegisterDraw(Registrar& registrar)
     registrar.Function("int MeasureText(const string &in text, int fontSize)", MeasureTextGeneric);
     registrar.Function("void DrawFPS(int x, int y)", DrawFPSGeneric);
 }
-}
+} // namespace asc_raylib

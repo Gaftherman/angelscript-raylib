@@ -1,8 +1,7 @@
 #include "registrar.h"
 
-#include <raylib.h>
-
 #include <new>
+#include <raylib.h>
 #include <string>
 
 namespace asc_raylib
@@ -103,4 +102,4 @@ void RegisterInput(Registrar& registrar)
     registrar.Function("Vector2 GetMousePosition()", GetMousePositionGeneric);
     registrar.Function("float GetMouseWheelMove()", GetMouseWheelMoveGeneric);
 }
-}
+} // namespace asc_raylib

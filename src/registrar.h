@@ -1,7 +1,6 @@
 #pragma once
 
 #include <angelscript-cli/addon.h>
-
 #include <string>
 
 namespace asc_raylib
@@ -9,11 +8,16 @@ namespace asc_raylib
 /** @brief Registers declarations on the engine through the generic calling convention and keeps the first failure. */
 class Registrar
 {
-public:
-    Registrar(asIScriptEngine* engine, const asc_host_api* host) : engine(engine), host(host) {}
+  public:
+    Registrar(asIScriptEngine* engine, const asc_host_api* host) : engine(engine), host(host)
+    {
+    }
 
     /** @brief asSUCCESS, or asERROR if any registration was refused. */
-    int Result() const { return failed ? asERROR : asSUCCESS; }
+    int Result() const
+    {
+        return failed ? asERROR : asSUCCESS;
+    }
 
     void ObjectType(const char* name, int size, asDWORD flags)
     {
@@ -36,7 +40,10 @@ public:
     {
         Check(engine->RegisterGlobalFunction(declaration, asFUNCTION(function), asCALL_GENERIC), declaration);
     }
-    void Enum(const char* name) { Check(engine->RegisterEnum(name), name); }
+    void Enum(const char* name)
+    {
+        Check(engine->RegisterEnum(name), name);
+    }
     void EnumValue(const char* type, const char* name, int value)
     {
         Check(engine->RegisterEnumValue(type, name, value), name);
@@ -46,13 +53,14 @@ public:
         Check(engine->RegisterGlobalProperty(declaration.c_str(), address), declaration.c_str());
     }
 
-private:
+  private:
     void Check(int code, const char* what)
     {
         if (code >= 0 || failed)
             return;
         failed = true;
-        const std::string message = "could not register '" + std::string(what) + "' (code " + std::to_string(code) + ")";
+        const std::string message =
+            "could not register '" + std::string(what) + "' (code " + std::to_string(code) + ")";
         host->log(0, message.c_str());
     }
 
@@ -66,4 +74,4 @@ void RegisterWindow(Registrar& registrar);
 void RegisterDraw(Registrar& registrar);
 void Register3D(Registrar& registrar);
 void RegisterInput(Registrar& registrar);
-}
+} // namespace asc_raylib
