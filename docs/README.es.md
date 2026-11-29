@@ -63,9 +63,9 @@ El script lleva el bucle, así que no hay callbacks. Los nombres y argumentos si
 | Cámara 3D | `Camera3D()` y `Camera3D(position, target, fovy)` parten de `up = Vector3(0, 1, 0)` y una proyección en perspectiva. Los campos editables son `position`, `target` y `up` (todos `Vector3`), `fovy` (`float`) y `projection` (`int`, 0 para perspectiva, 1 para ortográfica). En perspectiva, `fovy` es el campo de visión vertical en grados. En proyección ortográfica, es la altura de la vista. Usa `BeginMode3D(camera)` y `EndMode3D()` dentro del bucle de dibujo |
 | Dibujo 3D | `DrawCube(position, width, height, length, color)` y `DrawCubeWires`, `DrawSphere(position, radius, color)`, `DrawSphereWires(position, radius, rings, slices, color)`, `DrawCylinder(position, radiusTop, radiusBottom, height, slices, color)` y `DrawCylinderWires`, `DrawLine3D(start, end, color)`, `DrawGrid(slices, spacing)`, `DrawTriangle3D(v1, v2, v3, color)` (orden antihorario), `DrawPlane(center, size, color)` (plano XZ con tamaño `Vector2`) |
 | Transformaciones | `PushMatrix()` guarda la transformación actual. Aplica `Translate(x, y, z)`, `Rotate(degrees, x, y, z)` alrededor del eje `(x, y, z)` o `Scale(x, y, z)`, y luego restaura la transformación con `PopMatrix()` |
-| Entrada | `IsKeyDown`, `IsKeyPressed`, `IsKeyReleased`, `IsMouseButtonDown`, `IsMouseButtonPressed`, `IsMouseButtonReleased`, `GetMousePosition`, `GetMouseWheelMove`, y los enums `Key` (letras, dígitos, `F1`–`F12`, flechas, `KEY_SPACE`, `KEY_ENTER`, `KEY_ESCAPE`, mayúsculas, control, alt y algunas más) y `MouseButton` |
+| Entrada | `IsKeyDown`, `IsKeyPressed`, `IsKeyReleased`, `IsMouseButtonDown`, `IsMouseButtonPressed`, `IsMouseButtonReleased`, `GetMousePosition`, `GetMouseWheelMove`, y los enums `Key` (letras, dígitos, `F1`–`F12`, flechas, `KEY_SPACE`, `KEY_ENTER`, `KEY_ESCAPE`, Shift izquierdo y derecho, control, alt y algunas más) y `MouseButton` |
 
-Los vectores y colores que pasas van por referencia (`const Vector2 &in`), nunca por valor; los que devuelve una función (`GetMousePosition()`, `Fade`, `normalized()`) son valores. `raylib.as.predefined` lo describe todo, así que [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) completa y comprueba tus scripts. Contiene solo la API de raylib, así que guárdalo junto al `angelscript-cli.as.predefined` del CLI y pon `"angelscript.predefined.active": "all"` para que el servidor de lenguaje cargue ambos (el `.vscode/settings.json` del repositorio ya lo hace). Regéneralo con `asc --dump-predefined --only-addons --addon raylib > raylib.as.predefined`.
+Los vectores y colores que pasas van por referencia (`const Vector2 &in`), nunca por valor; los que devuelve una función (`GetMousePosition()`, `Fade`, `normalized()`) son valores. `raylib.as.predefined` lo describe todo, así que [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) completa y comprueba tus scripts. Contiene solo la API de raylib, así que guárdalo junto al `angelscript-cli.as.predefined` del CLI y pon `"angelscript.predefined.active": "all"` para que el servidor de lenguaje cargue ambos (el `.vscode/settings.json` del repositorio ya lo hace). Regéneralo con `asc --no-project --dump-predefined --only-addons --addon raylib > raylib.as.predefined`.
 
 ## Ejemplos
 
@@ -100,7 +100,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
-El resultado es `build/addon/raylib/`, la carpeta que recibe `asc --addon build/addon/raylib`. El `as.json` de la raíz del repositorio apunta a ella, así que `asc examples/charges.as` y F5 en VS Code ejecutan los ejemplos tras compilar; un proyecto que instaló el addon lista `"raylib"` en su lugar. Hace falta un compilador C++20 de la misma familia que el del CLI (MSVC en Windows). En Linux instala `libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`. Los submódulos son `external/raylib` (una etiqueta de versión) y `external/angelscript-cli` (para `addon.h` y la cabecera de AngelScript; también una etiqueta de versión).
+El resultado es `build/addon/raylib/`, la carpeta que recibe `asc --addon build/addon/raylib`. El `as.json` de la raíz del repositorio apunta a ella, así que `asc examples/charges.as` y F5 en VS Code ejecutan los ejemplos tras compilar; un proyecto que instaló el addon lista `"raylib"` en su lugar. Hace falta un compilador C++20 de la misma familia que el del CLI (MSVC en Windows). En Linux instala `libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
+
+Los submódulos son `external/raylib` y `external/angelscript-cli` (para `addon.h` y la cabecera de AngelScript). Cada submódulo queda fijado por su gitlink al commit de una etiqueta de versión estable, y su campo `tag =` en `.gitmodules` nombra esa etiqueta. `python scripts/check-submodule-pins.py` verifica que coincidan con la etiqueta estable remota (y `--report` lista versiones más nuevas); CI lo exige. Nunca ejecutes `git submodule update --remote`; para actualizar un submódulo, haz checkout de la nueva etiqueta estable dentro de él, actualiza `tag =` en `.gitmodules` y haz commit de ambos juntos. Añade al índice el submódulo movido y `.gitmodules` (`git add`) antes de ejecutar la comprobación: compara la etiqueta con el gitlink registrado y falla si la copia de trabajo es distinta.
 
 ## Documentación
 
@@ -112,7 +114,7 @@ El resultado es `build/addon/raylib/`, la carpeta que recibe `asc --addon build/
 
 - Texturas, fuentes y sonido.
 - `Rectangle`, `Camera2D` y ayudas de colisión.
-- `angelscript install raylib` cuando exista el gestor de paquetes del CLI.
+- `asc addon install Gaftherman/angelscript-raylib` funciona hoy; el gestor de paquetes del CLI lo integrará en `install`, con los addons listados en `as.json`.
 
 ## Soporte
 

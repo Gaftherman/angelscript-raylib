@@ -17,13 +17,13 @@ Abre un [issue](https://github.com/Gaftherman/angelscript-raylib/issues) con la 
 
 ## Compilar y probar
 
-Mira [Compilar desde el código](README.es.md#compilar-desde-el-código). `ctest` compila los dos ejemplos con el addon y comprueba que `raylib.as.predefined` coincide con la API que imprime el CLI. Tras cambiar un enlace, regenera el stub:
+Mira [Compilar desde el código](README.es.md#compilar-desde-el-código). `ctest` compila los cinco ejemplos con el addon y comprueba que `raylib.as.predefined` coincide con la API que imprime el CLI. Tras cambiar un enlace, regenera el stub:
 
 ~~~sh
-asc --dump-predefined --only-addons --addon build/addon/raylib > raylib.as.predefined
+asc --no-project --dump-predefined --only-addons --addon build/addon/raylib > raylib.as.predefined
 ~~~
 
-Cada submódulo está fijado al commit de una etiqueta de versión estable, nunca a una rama de desarrollo. `python scripts/check-submodule-pins.py --report` lo comprueba (CI lo ejecuta) y lista las versiones más nuevas. Para actualizar uno, cambia a la etiqueta nueva dentro del submódulo y haz commit del nuevo pin; nunca ejecutes `git submodule update --remote`.
+Cada submódulo está fijado por su gitlink al commit de una etiqueta de versión estable, nunca a una rama de desarrollo, y `.gitmodules` lo registra con `tag =`. `python scripts/check-submodule-pins.py --report` comprueba que el gitlink, `tag` y la etiqueta remota coincidan (CI lo ejecuta) y lista las versiones más nuevas. Para actualizar uno, cambia a la nueva etiqueta estable dentro del submódulo, actualiza `tag =` en `.gitmodules` y haz commit de ambos juntos; nunca ejecutes `git submodule update --remote`. Añade al índice el submódulo movido y `.gitmodules` (`git add`) antes de ejecutar la comprobación: compara la etiqueta con el gitlink registrado y falla si la copia de trabajo es distinta.
 
 ## Enlazar más de raylib
 

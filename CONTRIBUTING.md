@@ -17,13 +17,13 @@ Open an [issue](https://github.com/Gaftherman/angelscript-raylib/issues) with th
 
 ## Build and test
 
-See [Building from source](README.md#building-from-source). `ctest` compiles both examples with the addon and checks that `raylib.as.predefined` matches the API the CLI prints. After you change a binding, regenerate the stub:
+See [Building from source](README.md#building-from-source). `ctest` compiles the five examples with the addon and checks that `raylib.as.predefined` matches the API the CLI prints. After you change a binding, regenerate the stub:
 
 ~~~sh
-asc --dump-predefined --only-addons --addon build/addon/raylib > raylib.as.predefined
+asc --no-project --dump-predefined --only-addons --addon build/addon/raylib > raylib.as.predefined
 ~~~
 
-Every submodule is pinned to the commit of a stable release tag, never to a development branch. `python scripts/check-submodule-pins.py --report` checks it (CI runs it) and lists newer releases. To update one, check out the new tag inside the submodule and commit the new pin; never run `git submodule update --remote`.
+Every submodule is pinned by its gitlink to the commit of a stable release tag, never to a development branch, and `.gitmodules` records it under `tag =`. `python scripts/check-submodule-pins.py --report` checks that the gitlink, `tag`, and remote tag match (CI runs it) and lists newer releases. To update one, check out the new stable tag inside the submodule, update `tag =` in `.gitmodules`, and commit both together; never run `git submodule update --remote`. Stage the moved submodule and `.gitmodules` (`git add`) before running the gate: it compares the tag with the recorded gitlink and fails when the checkout differs.
 
 ## Bind more of raylib
 

@@ -65,7 +65,7 @@ The script owns the loop, so there are no callbacks. Names and arguments follow 
 | Transforms | `PushMatrix()` saves the current transform. Apply `Translate(x, y, z)`, `Rotate(degrees, x, y, z)` around axis `(x, y, z)`, or `Scale(x, y, z)`, then restore the transform with `PopMatrix()` |
 | Input | `IsKeyDown`, `IsKeyPressed`, `IsKeyReleased`, `IsMouseButtonDown`, `IsMouseButtonPressed`, `IsMouseButtonReleased`, `GetMousePosition`, `GetMouseWheelMove`, and the enums `Key` (letters, digits, `F1`–`F12`, arrows, `KEY_SPACE`, `KEY_ENTER`, `KEY_ESCAPE`, shift, control, alt, and a few more) and `MouseButton` |
 
-Vectors and colors you pass in go by reference (`const Vector2 &in`), never by value; the ones a function returns (`GetMousePosition()`, `Fade`, `normalized()`) are values. `raylib.as.predefined` describes all of it, so [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) completes and checks your scripts. It holds only the raylib API, so keep it next to the CLI's `angelscript-cli.as.predefined` and set `"angelscript.predefined.active": "all"` so the language server loads both (the repository's `.vscode/settings.json` does it). Regenerate it with `asc --dump-predefined --only-addons --addon raylib > raylib.as.predefined`.
+Vectors and colors you pass in go by reference (`const Vector2 &in`), never by value; the ones a function returns (`GetMousePosition()`, `Fade`, `normalized()`) are values. `raylib.as.predefined` describes all of it, so [AngelLSP](https://github.com/angelscript-tools/angelscript-lsp) completes and checks your scripts. It holds only the raylib API, so keep it next to the CLI's `angelscript-cli.as.predefined` and set `"angelscript.predefined.active": "all"` so the language server loads both (the repository's `.vscode/settings.json` does it). Regenerate it with `asc --no-project --dump-predefined --only-addons --addon raylib > raylib.as.predefined`.
 
 ## Examples
 
@@ -101,7 +101,9 @@ cmake --build build
 ctest --test-dir build
 ```
 
-The result is `build/addon/raylib/`, the folder `asc --addon build/addon/raylib` takes. The `as.json` at the root of the repository points to it, so `asc examples/charges.as` and F5 in VS Code run the examples after a build; a project that installed the addon lists `"raylib"` instead. A C++20 compiler of the same family as the CLI is needed (MSVC on Windows). On Linux install `libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`. The submodules are `external/raylib` (a release tag) and `external/angelscript-cli` (for `addon.h` and the AngelScript header; a release tag too).
+The result is `build/addon/raylib/`, the folder `asc --addon build/addon/raylib` takes. The `as.json` at the root of the repository points to it, so `asc examples/charges.as` and F5 in VS Code run the examples after a build; a project that installed the addon lists `"raylib"` instead. A C++20 compiler of the same family as the CLI is needed (MSVC on Windows). On Linux install `libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
+
+The submodules are `external/raylib` and `external/angelscript-cli` (for `addon.h` and the AngelScript header). Every submodule is pinned by its gitlink to the commit of a stable release tag, and its `tag =` entry in `.gitmodules` names that tag. `python scripts/check-submodule-pins.py` verifies they match the remote stable release (and `--report` lists newer releases); CI enforces it. Never run `git submodule update --remote`; to update a submodule, check out the new stable tag inside it, update `tag =` in `.gitmodules`, and commit both together. Stage the moved submodule and `.gitmodules` (`git add`) before running the gate: it compares the tag with the recorded gitlink and fails when the checkout differs.
 
 ## Documentation
 
@@ -113,7 +115,7 @@ The result is `build/addon/raylib/`, the folder `asc --addon build/addon/raylib`
 
 - Textures, fonts and sound.
 - `Rectangle`, `Camera2D` and collision helpers.
-- `angelscript install raylib` once the CLI package manager exists.
+- `asc addon install Gaftherman/angelscript-raylib` works today; the CLI package manager will fold it into `install`, with the addons listed in `as.json`.
 
 ## Support
 
